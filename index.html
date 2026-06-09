@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MNS-GUIDE-001 · CMS GUIDE Model — Protocol Workflow & Requirements</title>
+<style>
+  :root{
+    --navy:#152848; --blue:#1f4e8c; --teal:#1a5f6b; --green:#1a6b3a;
+    --brown:#7a4f00; --red:#8b1a1a;
+    --bg-gray:#f0f2f5; --bg-blue:#d6e8f8; --bg-teal:#d0ebf0;
+    --bg-green:#d4edda; --bg-yellow:#fff3cc; --bg-red:#fae0e0;
+    --border:#b8c2cc; --ink:#1a1a1a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#fff;font-size:14px;line-height:1.45}
+  .page{max-width:1060px;margin:0 auto;padding:36px 40px 60px}
+
+  /* ---------- nav ---------- */
+  nav{position:sticky;top:0;background:var(--navy);z-index:10;padding:8px 0}
+  nav .page{padding:0 40px;display:flex;flex-wrap:wrap;gap:2px 14px}
+  nav a{color:#cdd8e8;font-size:11.5px;text-decoration:none;padding:4px 0;white-space:nowrap}
+  nav a:hover,nav a:focus-visible{color:#fff;text-decoration:underline}
+
+  /* ---------- headings ---------- */
+  h1{font-size:21px;color:var(--navy);margin:44px 0 6px;padding-bottom:8px;border-bottom:3px solid var(--navy)}
+  h2{font-size:16px;color:var(--blue);margin:26px 0 10px}
+  .intro{margin:8px 0 14px;max-width:78ch}
+  .note{font-size:12px;font-style:italic;color:var(--teal);margin:8px 0 0}
+
+  /* ---------- doc header ---------- */
+  .doc-eyebrow{font-size:12px;font-weight:bold;letter-spacing:.06em;color:var(--blue)}
+  .doc-title{font-size:34px;font-weight:bold;color:var(--navy);margin:6px 0 2px}
+  .doc-sub{font-size:19px;color:var(--teal);margin-bottom:20px}
+  table{border-collapse:collapse;width:100%}
+  th,td{border:1px solid var(--border);padding:8px 11px;text-align:left;vertical-align:middle}
+  thead th{background:var(--navy);color:#fff;font-size:12px;letter-spacing:.04em}
+  .meta th{text-align:center}
+  .meta td{text-align:center;background:var(--bg-gray)}
+  .meta td.status{background:var(--bg-green);color:var(--green);font-weight:bold}
+
+  /* ---------- stat row ---------- */
+  .stat-row{display:flex;border:1px solid var(--border);margin:14px 0}
+  .stat{flex:1 1 0;padding:24px 16px 20px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:7px}
+  .stat + .stat{border-left:1px solid var(--border)}
+  .stat .num{font-size:40px;font-weight:bold;line-height:1}
+  .stat .lbl{font-size:12.5px;color:var(--navy);max-width:22ch;margin:0 auto}
+  .stat.is-navy{background:var(--bg-gray)} .stat.is-navy .num{color:var(--navy)}
+  .stat.is-blue{background:var(--bg-blue)} .stat.is-blue .num{color:var(--blue)}
+  .stat.is-teal{background:var(--bg-teal)} .stat.is-teal .num{color:var(--teal)}
+  .stat.is-green{background:var(--bg-green)} .stat.is-green .num{color:var(--green)}
+
+  /* ---------- generic colored cells ---------- */
+  .pill{display:inline-block;font-weight:bold;color:#fff;text-align:center;padding:3px 0;width:100%}
+  td.code{font-weight:bold;color:#fff;text-align:center;width:72px}
+  .c-navy{background:var(--navy)} .c-blue{background:var(--blue)} .c-teal{background:var(--teal)}
+  .c-green{background:var(--green)} .c-brown{background:var(--brown)} .c-red{background:var(--red)}
+  .r-gray{background:var(--bg-gray)} .r-blue{background:var(--bg-blue)} .r-teal{background:var(--bg-teal)}
+  .r-green{background:var(--bg-green)} .r-yellow{background:var(--bg-yellow)} .r-red{background:var(--bg-red)}
+  tbody tr.alt td:not(.code){background:var(--bg-gray)}
+  .pct{font-weight:bold;color:var(--teal);text-align:center;font-size:16px}
+  .ref{text-align:center;font-size:12px}
+
+  /* ---------- category blocks ---------- */
+  .cat{margin:18px 0 22px}
+  .cat-head{color:#fff;padding:10px 14px}
+  .cat-head .t{font-size:15px;font-weight:bold}
+  .cat-head .s{font-size:12px;font-style:italic;opacity:.92;margin-top:2px}
+  .cat table td{border-color:var(--border)}
+
+  /* ---------- bullets ---------- */
+  ul.b{list-style:none;margin:6px 0 12px}
+  ul.b li{padding-left:18px;position:relative;margin:5px 0}
+  ul.b li::before{content:"\2022";position:absolute;left:2px;color:var(--navy);font-weight:bold}
+  ul.b li .lead{font-weight:bold}
+  ul.b li .lead.ok{color:var(--green)} ul.b li .lead.no{color:var(--red)}
+
+  /* ---------- step blocks ---------- */
+  .step{display:flex;border:1px solid var(--border);margin:14px 0}
+  .step .badge{flex:0 0 118px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:18px 8px}
+  .step .badge .w{font-size:11px;font-weight:bold;letter-spacing:.12em}
+  .step .badge .n{font-size:40px;font-weight:bold;line-height:1}
+  .step .body{flex:1;background:var(--bg-gray);padding:14px 18px}
+  .step .body h3{font-size:15px;margin-bottom:8px}
+  .stop{margin-top:8px;font-weight:bold;color:var(--red);padding-left:18px;position:relative}
+  .stop::before{content:"\25A0";position:absolute;left:0;color:var(--red)}
+  .t-navy h3{color:var(--navy)} .t-blue h3{color:var(--blue)} .t-teal h3{color:var(--teal)}
+  .t-green h3{color:var(--green)} .t-brown h3{color:var(--brown)}
+
+  /* ---------- quick reference ---------- */
+  .qr-band{color:#fff;font-weight:bold;font-size:14px;padding:8px 14px;margin-top:18px}
+  .yn{text-align:center;font-weight:bold;color:var(--navy);width:90px}
+  .half{display:flex;gap:14px;margin:14px 0}
+  .half > div{flex:1;border:1px solid var(--border)}
+  .half .hd{background:var(--blue);color:#fff;font-weight:bold;font-size:12.5px;padding:7px 12px}
+  .half .bd{background:var(--bg-blue);padding:10px 12px;font-size:12.5px}
+  .half .bd p{margin:4px 0}
+  .tree{display:flex;gap:0;border:1px solid var(--border)}
+  .tree > div{flex:1;padding:12px 10px;text-align:center}
+  .tree > div + div{border-left:1px solid var(--border)}
+  .tree .cd{font-weight:bold;font-size:13px;margin-bottom:6px}
+  .tree .ac{font-size:11.5px}
+
+  /* ---------- checklist / signatures ---------- */
+  .ynbox{display:flex;gap:14px;margin:16px 0}
+  .ynbox > div{flex:1;border:1px solid var(--border);text-align:center;padding:16px}
+  .ynbox .q{font-weight:bold;font-size:13px;margin-bottom:8px}
+  .ynbox .a{font-size:19px;font-weight:bold;color:var(--navy)}
+  .sig{display:flex;gap:14px;margin:14px 0}
+  .sig > div{flex:1;background:var(--bg-gray);border:1px solid var(--border);padding:16px 18px}
+  .sig .role{font-weight:bold;font-size:12.5px;color:var(--navy);margin-bottom:22px}
+  .sig .line{border-bottom:1px solid var(--ink);margin:24px 0 4px}
+  .sig .cap{font-size:11.5px;color:var(--navy)}
+
+  /* ---------- footer ---------- */
+  .doc-foot{margin-top:48px;border-top:3px solid var(--red);padding-top:12px}
+  .conf{color:var(--red);font-weight:bold;font-size:12.5px;margin-bottom:6px}
+  .src{font-size:12px;color:var(--navy)}
+
+  @media (max-width:680px){
+    .page{padding:24px 16px 40px}
+    .stat-row,.half,.tree,.ynbox,.sig,.step{flex-direction:column}
+    .stat + .stat,.tree > div + div{border-left:none;border-top:1px solid var(--border)}
+    .step .badge{flex-direction:row;padding:10px}
+  }
+  @media print{
+    nav{display:none}
+    h1{break-before:page}
+    h1:first-of-type{break-before:auto}
+    .step,.cat,table,.stat-row{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+
+<nav><div class="page">
+  <a href="#s1">1 Population</a><a href="#s2">2 Eligibility</a><a href="#s3">3 Workflow</a>
+  <a href="#s4">4 Care Delivery</a><a href="#s5">5 Tiers</a><a href="#s6">6 Billing & Rules</a>
+  <a href="#s7">7 Telehealth</a><a href="#s8">8 Partners</a><a href="#s9">9 Escalation</a>
+  <a href="#s10">10 Checklist</a><a href="#s11">11 Quick Reference</a>
+</div></nav>
+
+<div class="page">
+
+  <!-- ============ DOC HEADER ============ -->
+  <div class="doc-eyebrow">MINDSPAN — CLINICAL PROTOCOL MNS-GUIDE-001</div>
+  <div class="doc-title">CMS GUIDE Model</div>
+  <div class="doc-sub">Protocol Workflow &amp; Requirements</div>
+
+  <table class="meta">
+    <thead><tr><th>VERSION</th><th>APPLIES TO</th><th>STATUS</th><th>SOURCE PA</th></tr></thead>
+    <tbody><tr>
+      <td><strong>1.0&nbsp;&nbsp;|&nbsp;&nbsp;June 2026</strong></td>
+      <td>All GUIDE-aligned beneficiaries</td>
+      <td class="status">ACTIVE</td>
+      <td>Second Amended (May 12, 2026)</td>
+    </tr></tbody>
+  </table>
+
+  <!-- ============ SECTION 1 ============ -->
+  <h1 id="s1">1. The Aligned Population by the Numbers</h1>
+
+  <div class="stat-row">
+    <div class="stat is-navy"><div class="num">~7M</div><div class="lbl">Americans living with dementia</div></div>
+    <div class="stat is-blue"><div class="num">~50%</div><div class="lbl">of those in Medicare fee-for-service</div></div>
+    <div class="stat is-teal"><div class="num">~30%</div><div class="lbl">pass the full eligibility funnel</div></div>
+    <div class="stat is-green"><div class="num">~20%</div><div class="lbl">voluntarily align to a GUIDE DCP</div></div>
+  </div>
+
+  <h2>1.1 Eligibility Attrition Funnel — Eight Gates</h2>
+  <p class="intro">Each gate removes a share of the starting population (~7M, indexed to 100%). Percentages are planning estimates for panel sizing, not PA requirements. Gate criteria are binding; verify each against the cited PA provision.</p>
+
+  <table>
+    <thead><tr><th style="width:84px">GATE</th><th>CRITERION</th><th style="width:120px">EST. % REMAINING</th><th style="width:170px">PA REFERENCE</th></tr></thead>
+    <tbody>
+      <tr><td class="code c-teal">GATE 1</td><td>Enrolled in Medicare Parts A and B, traditional fee-for-service (Medicare Advantage excluded)</td><td class="pct">~50%</td><td class="ref">Art. 5 (Eligibility)</td></tr>
+      <tr class="alt"><td class="code c-teal">GATE 2</td><td>Not enrolled in PACE; no active hospice election</td><td class="pct">~46%</td><td class="ref">Art. 5 (Eligibility)</td></tr>
+      <tr><td class="code c-teal">GATE 3</td><td>Not a long-term nursing home resident</td><td class="pct">~40%</td><td class="ref">Art. 5 (Eligibility)</td></tr>
+      <tr class="alt"><td class="code c-teal">GATE 4</td><td>Dementia diagnosis attestable by a clinician (attestation-based; not dependent on a specific ICD-10 code)</td><td class="pct">~36%</td><td class="ref">Art. 5 (Eligibility)</td></tr>
+      <tr><td class="code c-teal">GATE 5</td><td>Not already aligned to another GUIDE Participant</td><td class="pct">~34%</td><td class="ref">Art. 5 (Alignment)</td></tr>
+      <tr class="alt"><td class="code c-teal">GATE 6</td><td>Resides within the Participant&rsquo;s approved service area</td><td class="pct">~32%</td><td class="ref">Art. 3 (Service Area)</td></tr>
+      <tr><td class="code c-teal">GATE 7</td><td>Voluntary alignment consent obtainable from beneficiary or legal representative</td><td class="pct">~25%</td><td class="ref">&sect; 5.05 (Voluntary Alignment)</td></tr>
+      <tr class="alt"><td class="code c-teal">GATE 8</td><td>Final aligned pool — PAAF submitted and CMS-confirmed</td><td class="pct">~20%</td><td class="ref">Art. 5 / Art. 9 (PAAF)</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ============ SECTION 2 ============ -->
+  <h1 id="s2">2. Eligibility Criteria — Full Specification</h1>
+
+  <div class="cat">
+    <div class="cat-head c-green"><div class="t">CATEGORY A — INCLUSION CRITERIA</div><div class="s">ALL items must be met before PAAF submission.</div></div>
+    <table><tbody>
+      <tr><td class="code c-green">A1</td><td class="r-green">Enrolled in Medicare Parts A and B (traditional fee-for-service).</td></tr>
+      <tr><td class="code c-green">A2</td><td class="r-green">Dementia diagnosis attested by a clinician. Attestation is the operative mechanism; do not gate on the presence of a specific ICD-10 code.</td></tr>
+      <tr><td class="code c-green">A3</td><td class="r-green">Voluntary alignment consent obtained and documented from the beneficiary or legal representative.</td></tr>
+      <tr><td class="code c-green">A4</td><td class="r-green">Not currently aligned to another GUIDE Participant or Dementia Care Program.</td></tr>
+      <tr><td class="code c-green">A5</td><td class="r-green">Resides within the Participant&rsquo;s approved service area.</td></tr>
+      <tr><td class="code c-green">A6</td><td class="r-green">Dementia staging completed using a CMS-approved staging tool, with score recorded.</td></tr>
+      <tr><td class="code c-green">A7</td><td class="r-green">Zarit Burden Interview (ZBI) completed if a caregiver is present, with item-level responses retained for CMS submission.</td></tr>
+      <tr><td class="code c-green">A8</td><td class="r-green">Initial comprehensive assessment completed within 2 months of alignment.</td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="cat">
+    <div class="cat-head c-red"><div class="t">CATEGORY B — ABSOLUTE EXCLUSIONS</div><div class="s">ANY single item present stops the workflow. Do not submit a PAAF.</div></div>
+    <table><tbody>
+      <tr><td class="code c-red">B1</td><td class="r-red">Enrolled in Medicare Advantage.</td></tr>
+      <tr><td class="code c-red">B2</td><td class="r-red">Enrolled in PACE (Program of All-Inclusive Care for the Elderly).</td></tr>
+      <tr><td class="code c-red">B3</td><td class="r-red">Active hospice election.</td></tr>
+      <tr><td class="code c-red">B4</td><td class="r-red">Long-term nursing home resident.</td></tr>
+      <tr><td class="code c-red">B5</td><td class="r-red">Already aligned to another GUIDE Participant.</td></tr>
+      <tr><td class="code c-red">B6</td><td class="r-red">Resides outside the approved service area.</td></tr>
+      <tr><td class="code c-red">B7</td><td class="r-red">No documentable, attestable dementia diagnosis.</td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="cat">
+    <div class="cat-head c-brown"><div class="t">CATEGORY C — TIER-AFFECTING &amp; PROGRAM-AFFECTING FACTORS</div><div class="s">Not exclusionary — these factors change tier assignment, benefits, or operational requirements.</div></div>
+    <table><tbody>
+      <tr><td class="code c-brown">C1</td><td class="r-yellow">Caregiver presence: determines dyad track (Tiers 1&ndash;3) vs. individual track (Tiers 4&ndash;5).</td></tr>
+      <tr><td class="code c-brown">C2</td><td class="r-yellow">Dementia stage (mild / moderate / severe) per approved staging tool.</td></tr>
+      <tr><td class="code c-brown">C3</td><td class="r-yellow">ZBI caregiver burden score (low / moderate / high).</td></tr>
+      <tr><td class="code c-brown">C4</td><td class="r-yellow">Residential Care Community (RCC) residence: RCC must be a Partner Organization (&sect; 3.06); RCC residents are ineligible for respite services PY2026 forward.</td></tr>
+      <tr><td class="code c-brown">C5</td><td class="r-yellow">Telehealth Benefit Enhancement election status (Article 7) affects permissible contact channels.</td></tr>
+      <tr><td class="code c-brown">C6</td><td class="r-yellow">Direct care worker eligibility for in-home service participation.</td></tr>
+    </tbody></table>
+  </div>
+
+  <!-- ============ SECTION 3 ============ -->
+  <h1 id="s3">3. Alignment Workflow — Eight-Step Process</h1>
+  <p class="intro">Steps run in sequence. A STOP gate halts progression until resolved; never skip ahead of an open gate.</p>
+
+  <div class="step t-navy">
+    <div class="badge c-navy"><span class="w">STEP</span><span class="n">01</span></div>
+    <div class="body"><h3>Identification &amp; Eligibility Pre-Screen</h3>
+      <ul class="b">
+        <li>Identify candidates via panel review, registry flags, partner referrals, and direct inquiries.</li>
+        <li>Run the full Category A inclusion check and Category B exclusion check (Section 2).</li>
+        <li>Log pre-screen outcome and disposition for every candidate, including non-proceeds.</li>
+      </ul>
+      <div class="stop">STOP GATE: Any Category B exclusion present &rarr; do not proceed. Document and close.</div>
+    </div>
+  </div>
+
+  <div class="step t-blue">
+    <div class="badge c-blue"><span class="w">STEP</span><span class="n">02</span></div>
+    <div class="body"><h3>Voluntary Consent</h3>
+      <ul class="b">
+        <li>Explain the GUIDE model, what alignment means, and that participation is entirely voluntary.</li>
+        <li>Confirm the beneficiary (or legal representative) understands the right to decline now or withdraw later (&sect; 5.05).</li>
+        <li>Capture signed or verbally documented consent per Mindspan consent SOP; file in the care record.</li>
+      </ul>
+      <div class="stop">STOP GATE: No documented voluntary consent &rarr; no alignment, no PAAF. Full stop.</div>
+    </div>
+  </div>
+
+  <div class="step t-teal">
+    <div class="badge c-teal"><span class="w">STEP</span><span class="n">03</span></div>
+    <div class="body"><h3>Diagnosis Attestation &amp; Staging</h3>
+      <ul class="b">
+        <li>Obtain clinician attestation of the dementia diagnosis. Attestation is the mechanism CMS accepts; an ICD-10 code alone is neither required nor sufficient.</li>
+        <li>Complete dementia staging with a CMS-approved tool; record the instrument and score.</li>
+        <li>If a caregiver is present, administer the ZBI and retain item-level responses for electronic submission.</li>
+      </ul>
+      <div class="stop">STOP GATE: Diagnosis not attestable &rarr; candidate exits the funnel at this step.</div>
+    </div>
+  </div>
+
+  <div class="step t-green">
+    <div class="badge c-green"><span class="w">STEP</span><span class="n">04</span></div>
+    <div class="body"><h3>Initial Comprehensive Assessment</h3>
+      <ul class="b">
+        <li>Complete within 2 months of alignment (Category A8).</li>
+        <li>Cover all required domains: cognition, function, behavioral and psychological symptoms (BPSD), medications, home safety, health-related social needs (HRSN), and caregiver status.</li>
+        <li>Feed assessment results directly into the draft care plan.</li>
+      </ul>
+      <div class="stop">STOP GATE: Assessment incomplete or out of window &rarr; hold the PAAF until complete.</div>
+    </div>
+  </div>
+
+  <div class="step t-brown">
+    <div class="badge c-brown"><span class="w">STEP</span><span class="n">05</span></div>
+    <div class="body"><h3>Tier Assignment</h3>
+      <ul class="b">
+        <li>Apply the three-step decision logic in Section 5: caregiver presence &rarr; dementia stage &rarr; ZBI burden.</li>
+        <li>Assign one of five tiers; the tier drives contact cadence, in-home requirements, and respite eligibility.</li>
+        <li>Record the tier rationale, including the staging and ZBI inputs used.</li>
+      </ul>
+      <div class="stop">STOP GATE: Conflicting or borderline inputs &rarr; supervising clinician review before assignment.</div>
+    </div>
+  </div>
+
+  <div class="step t-blue">
+    <div class="badge c-blue"><span class="w">STEP</span><span class="n">06</span></div>
+    <div class="body"><h3>PAAF Submission</h3>
+      <ul class="b">
+        <li>Submit the Patient Alignment &amp; Assessment Form electronically to CMS.</li>
+        <li>Include staging data and item-level ZBI responses; CMS uses these to confirm the tier.</li>
+        <li>Verify submission receipt and log the submission date in the checklist (Section 10).</li>
+      </ul>
+      <div class="stop">STOP GATE: Missing item-level data &rarr; CMS rejection risk. Verify completeness before submitting.</div>
+    </div>
+  </div>
+
+  <div class="step t-teal">
+    <div class="badge c-teal"><span class="w">STEP</span><span class="n">07</span></div>
+    <div class="body"><h3>CMS Confirmation &amp; Alignment</h3>
+      <ul class="b">
+        <li>CMS confirms alignment within 15 business days (business days, not calendar days).</li>
+        <li>Alignment effective date is set by the CMS alignment file, not by internal records.</li>
+        <li>Reconcile the monthly CMS alignment file against the internal roster.</li>
+      </ul>
+      <div class="stop">STOP GATE: No CMS confirmation on file &rarr; no DCMP billing for that beneficiary. None.</div>
+    </div>
+  </div>
+
+  <div class="step t-green">
+    <div class="badge c-green"><span class="w">STEP</span><span class="n">08</span></div>
+    <div class="body"><h3>Care Delivery &amp; Annual Reassessment</h3>
+      <ul class="b">
+        <li>Deliver services per the assigned tier&rsquo;s cadence and channel rules (Sections 5 and 6).</li>
+        <li>Complete the annual reassessment; submit a reassessment PAAF when results change the tier.</li>
+        <li>Tier-changing reassessment PAAFs are subject to the 180-day floor (&sect; 9.02(E)(1)).</li>
+      </ul>
+      <div class="stop">STOP GATE: Reassessment PAAF within 180 days of the prior tier-changing PAAF &rarr; do not submit; escalate to supervisor.</div>
+    </div>
+  </div>
+
+  <!-- ============ SECTION 4 ============ -->
+  <h1 id="s4">4. Care Delivery Operations — Nine Required Domains</h1>
+  <p class="intro">All nine domains are CMS-required for every Dementia Care Program. Domain-specific constraints are binding PA terms.</p>
+
+  <table>
+    <thead><tr><th style="width:48px">#</th><th style="width:200px">DOMAIN</th><th>REQUIREMENT &amp; KEY RULES</th></tr></thead>
+    <tbody>
+      <tr><td class="code c-blue">1</td><td><strong>Interdisciplinary Team</strong></td><td>Clinician with dementia proficiency plus Care Navigator at minimum; team composition documented and kept current.</td></tr>
+      <tr class="alt"><td class="code c-blue">2</td><td><strong>Care Navigator</strong></td><td>Dedicated navigator for every aligned dyad/individual. The Care Navigator role <strong>cannot be performed by AI</strong> (&sect; 6.02(C)). Minimum 20 hours of initial training before independent caseload (&sect; 6.03).</td></tr>
+      <tr><td class="code c-blue">3</td><td><strong>24/7 Access</strong></td><td>Round-the-clock access to a care team member or helpline for urgent questions; after-hours coverage documented.</td></tr>
+      <tr class="alt"><td class="code c-blue">4</td><td><strong>Care Coordination</strong></td><td>Coordinate across PCP, specialists, hospital, and community-based organizations; manage transitions of care.</td></tr>
+      <tr><td class="code c-blue">5</td><td><strong>Medication Management</strong></td><td>Medication review and reconciliation, with attention to anticholinergics, sedatives, and high-risk polypharmacy.</td></tr>
+      <tr class="alt"><td class="code c-blue">6</td><td><strong>BPSD Management</strong></td><td>Protocolized response to behavioral and psychological symptoms of dementia; non-pharmacologic first-line where clinically appropriate.</td></tr>
+      <tr><td class="code c-blue">7</td><td><strong>Caregiver Support</strong></td><td>Education, skills training, and support-group access for caregivers; ZBI monitoring over time.</td></tr>
+      <tr class="alt"><td class="code c-blue">8</td><td><strong>Respite Services</strong></td><td>Moderate/high complexity <strong>dyad</strong> tiers only (&sect; 9.05(C)). <strong>Not</strong> available to RCC residents PY2026 forward. Annual cap $2,625 per beneficiary.</td></tr>
+      <tr><td class="code c-blue">9</td><td><strong>HRSN Screening</strong></td><td>Screen for health-related social needs (food, housing, transportation, utilities, safety) and connect to community resources.</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ============ SECTION 5 ============ -->
+  <h1 id="s5">5. Tier Assignment Protocol</h1>
+
+  <h2>5.1 Decision Logic — Three-Step Sequence</h2>
+  <table>
+    <tbody>
+      <tr><td class="code c-teal" style="width:84px">STEP A</td><td class="r-teal">Caregiver present? <strong>YES</strong> &rarr; dyad track (Tiers 1&ndash;3). <strong>NO</strong> &rarr; individual track (Tiers 4&ndash;5).</td></tr>
+      <tr><td class="code c-teal">STEP B</td><td class="r-teal">Dementia stage from approved staging tool: mild / moderate / severe.</td></tr>
+      <tr><td class="code c-teal">STEP C</td><td class="r-teal">ZBI caregiver burden (dyad track only): low / moderate / high. CMS confirms the final tier from submitted PAAF data.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>5.2 Five-Tier Matrix</h2>
+  <table>
+    <thead><tr><th style="width:80px">TIER</th><th>COMPLEXITY</th><th>CAREGIVER</th><th>STAGE / ZBI</th><th>MINIMUM CADENCE</th></tr></thead>
+    <tbody>
+      <tr><td class="code c-green">TIER 1</td><td class="r-green"><strong>Low — Dyad</strong></td><td class="r-green">Caregiver present</td><td class="r-green">Mild stage, low ZBI burden</td><td class="r-green">Quarterly contact minimum</td></tr>
+      <tr><td class="code c-blue">TIER 2</td><td class="r-blue"><strong>Moderate — Dyad</strong></td><td class="r-blue">Caregiver present</td><td class="r-blue">Moderate stage and/or moderate ZBI</td><td class="r-blue">Monthly contact; at least one in-home visit annually</td></tr>
+      <tr><td class="code c-brown">TIER 3</td><td class="r-yellow"><strong>High — Dyad</strong></td><td class="r-yellow">Caregiver present</td><td class="r-yellow">Severe stage and/or high ZBI</td><td class="r-yellow">Monthly contact; at least one in-home visit annually</td></tr>
+      <tr><td class="code c-green">TIER 4</td><td class="r-green"><strong>Low — Individual</strong></td><td class="r-green">No caregiver</td><td class="r-green">Mild stage</td><td class="r-green">Quarterly contact minimum</td></tr>
+      <tr><td class="code c-brown">TIER 5</td><td class="r-yellow"><strong>Moderate/High — Individual</strong></td><td class="r-yellow">No caregiver</td><td class="r-yellow">Moderate or severe stage</td><td class="r-yellow">Monthly contact; at least one in-home visit annually</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Cadence values are operating minimums; confirm against the current PA cadence tables before any tier-level SOP change.</p>
+
+  <h2>5.3 Re-Tiering Protocol</h2>
+  <ul class="b">
+    <li>Annual reassessment is mandatory for every aligned beneficiary; reassessment data may move the beneficiary up or down a tier.</li>
+    <li>A reassessment PAAF that changes the tier may not be submitted within 180 days of the prior tier-changing reassessment PAAF (&sect; 9.02(E)(1)).</li>
+    <li>Clinically significant changes inside the 180-day window: deliver care at the clinically indicated intensity and document; submit the tier-changing PAAF once the floor clears.</li>
+    <li>All re-tiering decisions require supervising clinician sign-off and a documented rationale.</li>
+  </ul>
+
+  <!-- ============ SECTION 6 ============ -->
+  <h1 id="s6">6. Contact, Channel, Billing &amp; Documentation Rules</h1>
+
+  <h2>6.1 What Counts Toward Contact Cadence</h2>
+  <ul class="b">
+    <li><span class="lead ok">COUNTS:</span> live phone conversation, video visit, in-person visit (clinic or home).</li>
+    <li><span class="lead no">DOES NOT COUNT:</span> SMS/text, email, voicemail, portal messages, mailed materials. These are supplements, never substitutes.</li>
+    <li>Moderate and high complexity tiers (Tiers 2, 3, 5) require at least one in-home visit annually in addition to routine cadence.</li>
+  </ul>
+
+  <h2>6.2 DCMP Billing</h2>
+  <ul class="b">
+    <li>Bill the Dementia Care Management Payment using the applicable code family: <strong>G0519&ndash;G0528 OR G0574&ndash;G0575</strong>. The two families are mutually exclusive for a given beneficiary-month; use the family applicable to the track and performance year.</li>
+    <li>Bill <strong>only</strong> for months in which a qualifying GUIDE service was actually delivered. No service in the month, no claim.</li>
+    <li>Duplicative services prohibition: do not bill overlapping care-management services (e.g., CCM, PCM, BHI overlaps) for the same beneficiary in the same month.</li>
+    <li>Performance Incentive Adjustment (PIA) applies per &sect; 9.04; quality reporting completeness directly affects payment.</li>
+  </ul>
+
+  <h2>6.3 Respite Payment Rules — PY2026</h2>
+  <div class="stat-row">
+    <div class="stat is-teal"><div class="num">$138</div><div class="lbl">in-home respite, per unit</div></div>
+    <div class="stat is-teal"><div class="num">$104</div><div class="lbl">adult day center, per unit</div></div>
+    <div class="stat is-teal"><div class="num">$321</div><div class="lbl">facility-based, 24-hour</div></div>
+    <div class="stat is-navy"><div class="num">$2,625</div><div class="lbl">annual cap per beneficiary</div></div>
+  </div>
+  <ul class="b">
+    <li>Eligibility: moderate and high complexity <strong>dyad</strong> tiers only (&sect; 9.05(C)). Individual-track tiers are not respite-eligible.</li>
+    <li>RCC residents are <strong>not</strong> respite-eligible PY2026 forward.</li>
+  </ul>
+
+  <h2>6.4 Reporting &amp; Records</h2>
+  <ul class="b">
+    <li>Care Delivery Reporting: 60-day submission cadence; assign ownership for each cycle in advance.</li>
+    <li>Records retention: 6 years for all alignment, assessment, consent, and billing documentation.</li>
+  </ul>
+
+  <!-- ============ SECTION 7 ============ -->
+  <h1 id="s7">7. Telehealth Benefit Enhancement</h1>
+  <p class="intro">Optional enhancement per Article 7. Election changes which contact channels satisfy cadence and visit requirements; track election status as a Category C factor (C5).</p>
+  <ul class="b">
+    <li><span class="lead">Initial selection:</span> submit to CMS at least 60 days before the intended effective date.</li>
+    <li><span class="lead">Annual renewal:</span> submit at least 30 days before the start of each performance year; the enhancement does not auto-renew.</li>
+    <li><span class="lead">Termination:</span> requires CMS consent plus 30-day advance notice; claims under the enhancement cease 90 days after termination.</li>
+    <li>Maintain a single source of truth for election status; billing and scheduling both depend on it.</li>
+  </ul>
+
+  <!-- ============ SECTION 8 ============ -->
+  <h1 id="s8">8. Partner Organization Arrangements</h1>
+  <ul class="b">
+    <li><span class="lead">Written agreement required:</span> every Partner Organization relationship must be documented in a written agreement before services begin.</li>
+    <li><span class="lead">Service participation:</span> each Partner Organization must engage in at least one Care Delivery Service; pass-through or paper-only arrangements do not qualify.</li>
+    <li><span class="lead">Freedom of choice:</span> agreements must preserve beneficiary freedom of choice; no steering or exclusivity terms that restrict it.</li>
+    <li><span class="lead">Breach/sanction notification:</span> notify CMS within 7 days of any Partner Organization breach or sanction event.</li>
+  </ul>
+
+  <h2>8.1 RCC Partnership Requirements (&sect; 3.06)</h2>
+  <ul class="b">
+    <li>Any Residential Care Community serving aligned beneficiaries must itself be a Partner Organization; informal arrangements are non-compliant.</li>
+    <li>Flag RCC residence at intake (Category C4) so respite ineligibility and partnership requirements are applied from day one.</li>
+  </ul>
+
+  <h2>8.2 Partner Organization Roster (&sect; 3.08)</h2>
+  <ul class="b">
+    <li>Roster additions require prior written CMS approval. Submit before onboarding, not after.</li>
+    <li>Keep the approved roster reconciled against active agreements every quarter.</li>
+  </ul>
+
+  <!-- ============ SECTION 9 ============ -->
+  <h1 id="s9">9. Escalation Decision Protocols</h1>
+  <p class="intro">Match the trigger to the code; execute the action; document the same business day. Color signals urgency class, not sequence.</p>
+
+  <table>
+    <thead><tr><th style="width:64px">CODE</th><th style="width:40%">TRIGGER</th><th>IMMEDIATE ACTION</th></tr></thead>
+    <tbody>
+      <tr><td class="code c-red">E1</td><td class="r-red">Immediate life threat (airway, unresponsive, suicidal act in progress)</td><td class="r-red">Call 911 now. Stay on the line; notify supervising clinician after dispatch.</td></tr>
+      <tr><td class="code c-brown">E2</td><td class="r-yellow">Acute medical change, not immediately life-threatening (fall with injury, new confusion spike, fever)</td><td class="r-yellow">Same-day supervising clinician contact; arrange urgent evaluation as directed.</td></tr>
+      <tr><td class="code c-blue">E3</td><td class="r-blue">BPSD escalation (agitation, aggression, wandering pattern change)</td><td class="r-blue">Activate BPSD protocol; non-pharmacologic first-line; clinician notification within 24 hours.</td></tr>
+      <tr><td class="code c-teal">E4</td><td class="r-teal">Hospital admission</td><td class="r-teal">Notify care team day of admission; open transition-of-care coordination with the inpatient team.</td></tr>
+      <tr><td class="code c-teal">E5</td><td class="r-teal">Emergency department visit</td><td class="r-teal">Follow-up contact with dyad within 48 hours of the visit; reconcile any new orders.</td></tr>
+      <tr><td class="code c-teal">E6</td><td class="r-teal">Discharge home</td><td class="r-teal">Medication reconciliation plus live contact within 72 hours of discharge; update the care plan.</td></tr>
+      <tr><td class="code c-blue">E7</td><td class="r-blue">Caregiver burnout indicators</td><td class="r-blue">Re-administer ZBI; evaluate respite (tier-eligible dyads only); adjust caregiver support plan.</td></tr>
+      <tr><td class="code c-blue">E8</td><td class="r-blue">Caregiver mental health concern</td><td class="r-blue">Warm referral to behavioral health; document referral and follow through to confirmed contact.</td></tr>
+      <tr><td class="code c-red">E9</td><td class="r-red">Suspected abuse or neglect</td><td class="r-red">Mandatory report per state law; immediate supervising clinician notification; safety plan before close of day.</td></tr>
+      <tr><td class="code c-green">E10</td><td class="r-green">Voluntary re-alignment request</td><td class="r-green">Process per &sect; 5.05 without delay. No retention pressure of any kind; beneficiary choice governs.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>9.1 Universal Documentation Standard</h2>
+  <p class="intro">For every escalation, document in the care record the same business day: trigger observed, action taken, who was notified and when, follow-up owner and due date, and timestamp. An undocumented escalation is treated as not having occurred.</p>
+
+  <!-- ============ SECTION 10 ============ -->
+  <h1 id="s10">10. Care Navigator Alignment Checklist</h1>
+  <p class="intro">Complete one checklist per candidate. Every line gets a value or result; blanks are not acceptable.</p>
+
+  <table>
+    <thead><tr><th style="width:72px">CODE</th><th>ITEM</th><th style="width:26%">VALUE / RESULT</th></tr></thead>
+    <tbody>
+      <tr><td class="code c-green">A1</td><td class="r-green">Medicare Part A active (verified, source noted)</td><td></td></tr>
+      <tr><td class="code c-green">A2</td><td class="r-green">Medicare Part B active (verified, source noted)</td><td></td></tr>
+      <tr><td class="code c-green">A3</td><td class="r-green">Traditional fee-for-service confirmed (not Medicare Advantage)</td><td></td></tr>
+      <tr><td class="code c-green">A4</td><td class="r-green">Dementia diagnosis attested by clinician (name + date)</td><td></td></tr>
+      <tr><td class="code c-green">A5</td><td class="r-green">Staging tool completed (instrument + score)</td><td></td></tr>
+      <tr><td class="code c-green">A6</td><td class="r-green">Caregiver identified (Y/N; name and relationship if Y)</td><td></td></tr>
+      <tr><td class="code c-green">A7</td><td class="r-green">ZBI completed if caregiver present (score)</td><td></td></tr>
+      <tr><td class="code c-green">A8</td><td class="r-green">Voluntary alignment consent signed (date)</td><td></td></tr>
+      <tr><td class="code c-green">A9</td><td class="r-green">Service area residence confirmed</td><td></td></tr>
+      <tr><td class="code c-green">A10</td><td class="r-green">Initial comprehensive assessment completed (date; within 2 months)</td><td></td></tr>
+      <tr><td class="code c-red">B1</td><td class="r-red">PACE enrollment / hospice election checked — none present</td><td></td></tr>
+      <tr><td class="code c-red">B2</td><td class="r-red">Long-term nursing home residence checked — not LTNH</td><td></td></tr>
+      <tr><td class="code c-red">B3</td><td class="r-red">Alignment to another GUIDE Participant checked — none</td><td></td></tr>
+      <tr><td class="code c-brown">C1</td><td class="r-yellow">Track: dyad or individual</td><td></td></tr>
+      <tr><td class="code c-brown">C2</td><td class="r-yellow">Dementia stage (mild / moderate / severe)</td><td></td></tr>
+      <tr><td class="code c-brown">C3</td><td class="r-yellow">ZBI burden band (low / moderate / high)</td><td></td></tr>
+      <tr><td class="code c-brown">C4</td><td class="r-yellow">RCC residence (Y/N; if Y, Partner Org status confirmed)</td><td></td></tr>
+      <tr><td class="code c-blue">PAAF</td><td class="r-blue">PAAF submitted electronically to CMS (date)</td><td></td></tr>
+      <tr><td class="code c-blue">ALG</td><td class="r-blue">CMS alignment confirmation received (date; within 15 business days)</td><td></td></tr>
+      <tr><td class="code c-blue">CP</td><td class="r-blue">Care plan finalized and shared with dyad (date)</td><td></td></tr>
+    </tbody>
+  </table>
+
+  <div class="ynbox">
+    <div class="r-green"><div class="q" style="color:var(--green)">ALL CATEGORY A CRITERIA MET</div><div class="a">YES&nbsp;&nbsp;/&nbsp;&nbsp;NO</div></div>
+    <div class="r-red"><div class="q" style="color:var(--red)">ANY CATEGORY B EXCLUSION PRESENT</div><div class="a">YES&nbsp;&nbsp;/&nbsp;&nbsp;NO</div></div>
+  </div>
+
+  <div class="sig">
+    <div>
+      <div class="role">CARE NAVIGATOR</div>
+      <div class="line"></div><div class="cap">Signature</div>
+      <div class="line"></div><div class="cap">Name</div>
+      <div class="line"></div><div class="cap">Date</div>
+    </div>
+    <div>
+      <div class="role">SUPERVISING CLINICIAN</div>
+      <div class="line"></div><div class="cap">Signature</div>
+      <div class="line"></div><div class="cap">Name</div>
+      <div class="line"></div><div class="cap">Date</div>
+    </div>
+  </div>
+
+  <!-- ============ SECTION 11 ============ -->
+  <h1 id="s11">11. Quick Reference — Print &amp; Post</h1>
+
+  <div class="qr-band c-navy">30-SECOND ELIGIBILITY CHECK — five YES answers required</div>
+  <table>
+    <tbody>
+      <tr><td>1.&nbsp; Medicare A + B, traditional fee-for-service (not Medicare Advantage)?</td><td class="yn">Y / N</td></tr>
+      <tr class="alt"><td>2.&nbsp; Dementia diagnosis attestable by a clinician?</td><td class="yn">Y / N</td></tr>
+      <tr><td>3.&nbsp; NOT in PACE, NOT on hospice, NOT a long-term nursing home resident?</td><td class="yn">Y / N</td></tr>
+      <tr class="alt"><td>4.&nbsp; Lives within our service area?</td><td class="yn">Y / N</td></tr>
+      <tr><td>5.&nbsp; Willing to give voluntary alignment consent?</td><td class="yn">Y / N</td></tr>
+    </tbody>
+  </table>
+
+  <div class="qr-band c-teal">TIER MATRIX AT A GLANCE</div>
+  <table>
+    <tbody>
+      <tr><td class="code c-green" style="width:64px">T1</td><td class="r-green">Low dyad — caregiver, mild, low ZBI &rarr; quarterly contact</td></tr>
+      <tr><td class="code c-blue">T2</td><td class="r-blue">Moderate dyad — caregiver, moderate stage/ZBI &rarr; monthly + annual in-home</td></tr>
+      <tr><td class="code c-brown">T3</td><td class="r-yellow">High dyad — caregiver, severe stage/high ZBI &rarr; monthly + annual in-home; respite-eligible with T2</td></tr>
+      <tr><td class="code c-green">T4</td><td class="r-green">Low individual — no caregiver, mild &rarr; quarterly contact</td></tr>
+      <tr><td class="code c-brown">T5</td><td class="r-yellow">Mod/high individual — no caregiver, moderate-severe &rarr; monthly + annual in-home; NO respite</td></tr>
+    </tbody>
+  </table>
+
+  <div class="half">
+    <div>
+      <div class="hd">CONTACT FREQUENCY CHEAT SHEET</div>
+      <div class="bd">
+        <p>Counts: live phone, video, in-person.</p>
+        <p>Never counts: SMS, email, voicemail.</p>
+        <p>T1/T4: quarterly minimum.</p>
+        <p>T2/T3/T5: monthly + one in-home visit per year.</p>
+      </div>
+    </div>
+    <div>
+      <div class="hd">BILLING IN ONE LINE EACH</div>
+      <div class="bd">
+        <p>DCMP: G0519&ndash;G0528 OR G0574&ndash;G0575; only months service was delivered.</p>
+        <p>Respite PY2026: $138 in-home / $104 adult day / $321 facility; cap $2,625; mod/high DYAD only; never RCC.</p>
+        <p>Duplicative care-management billing: prohibited, same beneficiary-month.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="qr-band c-red">ESCALATION PHONE TREE — code &rarr; action</div>
+  <div class="tree">
+    <div class="r-red"><div class="cd" style="color:var(--red)">E1 / E9</div><div class="ac">911 / mandatory report + clinician now</div></div>
+    <div class="r-yellow"><div class="cd" style="color:var(--brown)">E2</div><div class="ac">Same-day clinician contact</div></div>
+    <div class="r-blue"><div class="cd" style="color:var(--blue)">E3 / E7 / E8</div><div class="ac">Protocol + 24-hr clinician notice / ZBI + respite eval / behavioral health referral</div></div>
+    <div class="r-teal"><div class="cd" style="color:var(--teal)">E4 / E5 / E6 &middot; E10</div><div class="ac">Transitions: day-of / 48-hr / 72-hr follow-up &middot; re-alignment per &sect; 5.05</div></div>
+  </div>
+
+  <div class="qr-band c-navy">TOP 5 — DO NOT FORGET</div>
+  <table>
+    <tbody>
+      <tr><td class="code c-navy" style="width:48px">1</td><td><strong>CMS confirmation runs on 15 BUSINESS days, not calendar days.</strong></td></tr>
+      <tr class="alt"><td class="code c-navy">2</td><td><strong>180-day floor between tier-changing reassessment PAAFs (&sect; 9.02(E)(1)).</strong></td></tr>
+      <tr><td class="code c-navy">3</td><td><strong>In-home visit required annually for moderate/high tiers (T2, T3, T5).</strong></td></tr>
+      <tr class="alt"><td class="code c-navy">4</td><td><strong>The Care Navigator cannot be AI — a person performs the role (&sect; 6.02(C)).</strong></td></tr>
+      <tr><td class="code c-navy">5</td><td><strong>Keep every record 6 years: alignment, assessment, consent, billing.</strong></td></tr>
+    </tbody>
+  </table>
+
+  <!-- ============ FOOTER ============ -->
+  <div class="doc-foot">
+    <div class="conf">CONFIDENTIAL — INTERNAL CLINICAL PROTOCOL. Not for external distribution. Contains terms derived from the CMS GUIDE Participation Agreement; affiliate-facing materials must not reproduce this document.</div>
+    <div class="src">Mindspan &middot; MNS-GUIDE-001 v1.0 &middot; June 2026 &middot; Bound by CMS GUIDE Second Amended Participation Agreement (May 12, 2026). Source: CMS GUIDE Model Participation Agreement and CMS GUIDE program materials (cms.gov/priorities/innovation/innovation-models/guide).</div>
+  </div>
+
+</div>
+</body>
+</html>
